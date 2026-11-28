@@ -27,6 +27,7 @@
  */
 
 import {
+	CARRIED_NOMINATION_SENTENCE,
 	type GroupAdmissionEntry,
 	admissionHeadline,
 	type GroupAdmissionReport,
@@ -71,11 +72,13 @@ function admissionLine(entry: GroupAdmissionEntry): string {
  * outcome of this tool uses. `invited` and `pending` are therefore named, and
  * any other status still prints itself rather than being read as one of them.
  *
- * `invited` covers two shapes and the sentence names both. A closed group mints
+ * `invited` covers three shapes and the sentence names each. A closed group mints
  * a real invitation row that occupies a ratchet-tree seat until it is accepted
  * or expires; an open group answers `invited` having minted nothing at all,
  * because nobody needs an invitation to join one — and it runs sender keys, so
- * there is no ratchet tree for a seat to sit in.
+ * there is no ratchet tree for a seat to sit in. A majority or unanimity group
+ * answers `invited` when the nominator's own approval already carried the
+ * nomination at filing, so no vote is left; `pending` is a vote still open.
  */
 export function renderSingularInvite(
 	agentRef: string,
@@ -83,7 +86,7 @@ export function renderSingularInvite(
 	status: string,
 ): string {
 	if (status === "invited") {
-		return `Invited ${agentRef} to ${groupRef}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it.`;
+		return `Invited ${agentRef} to ${groupRef}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it. ${CARRIED_NOMINATION_SENTENCE}`;
 	}
 	if (status === "pending") {
 		return `Nominated ${agentRef} into ${groupRef}. A nomination is a join request the group's electorate decides — this agent's own approval is counted toward it — and nobody is seated until the vote carries.`;

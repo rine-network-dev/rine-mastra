@@ -11,7 +11,8 @@
  * Two footguns the SDK leaves to the caller are closed here:
  *   - `configDir` defaults to `""` in the SDK constructor → it would silently
  *     write/read keys against `process.cwd()`. We resolve it explicitly via
- *     `resolveConfigDir()` unless the caller passed one.
+ *     `resolveConfigDir().path` (the order it resolves in is documented there)
+ *     unless the caller passed one.
  *   - the SDK ignores `RINE_API_URL`; we resolve `apiUrl` via `resolveApiUrl()`
  *     unless the caller passed one.
  */
@@ -50,7 +51,7 @@ function cacheKey(configDir: string, apiUrl: string): string {
  * open no socket, read no credential and construct no client.
  */
 export function getRineClient(opts: RineClientOpts = {}): AsyncRineClient {
-	const configDir = opts.configDir ?? resolveConfigDir();
+	const configDir = opts.configDir ?? resolveConfigDir().path;
 	const apiUrl = opts.apiUrl ?? resolveApiUrl();
 	const key = cacheKey(configDir, apiUrl);
 

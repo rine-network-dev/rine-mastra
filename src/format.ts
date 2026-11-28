@@ -12,6 +12,8 @@
 
 import {
 	HIDDEN_CONTROL_FRAME_READ,
+	catchUpNote,
+	foldCatchUps,
 	groupInviteNotice,
 	isGroupInvite,
 	isHiddenFromModel,
@@ -62,8 +64,14 @@ function renderThreadLine(e: ThreadEntry): string {
  */
 export function renderThread(entries: readonly ThreadEntry[]): string {
 	const shown = withoutHiddenFrames(entries);
-	if (shown.length === 0) return "No messages in this conversation.";
-	return shown.map(renderThreadLine).join("\n");
+	const body =
+		shown.length === 0
+			? "No messages in this conversation."
+			: shown.map(renderThreadLine).join("\n");
+	// Asked of ALL entries: the turn whose read ran the catch-up may be a hidden
+	// control frame. The `rine read` sentence, once per read.
+	const note = catchUpNote(foldCatchUps(entries.map((e) => e.catchUp)));
+	return note ? `${note}\n${body}` : body;
 }
 
 /** Honest signature note — never claims "verified" for an unverifiable message. */
@@ -142,7 +150,8 @@ export function renderSingleMessage(msg: DecryptedMessage): string {
 	}
 	lines.push(`body: ${renderMessageBody(msg)}`);
 	lines.push(`(${verifiedNote(msg)})`);
-	return lines.join("\n");
+	const note = catchUpNote(msg.catch_up);
+	return (note ? [note, ...lines] : lines).join("\n");
 }
 
 /** One inbox row: compact single line keyed by id + sender + body preview. */
@@ -161,11 +170,16 @@ function renderInboxRow(msg: DecryptedMessage, explain: SenderKeyExplainer): str
  */
 export function renderInbox(items: readonly DecryptedMessage[]): string {
 	const shown = withoutHiddenFrames(items);
-	if (shown.length === 0) return "No new messages.";
+	// Asked of ALL items: the row whose read ran the catch-up may be a hidden control frame.
+	const note = catchUpNote(foldCatchUps(items.map((m) => m.catch_up)));
 	const explain = senderKeyExplainer();
-	return shown
-		.map((msg, i) => `${i + 1}. ${renderInboxRow(msg, explain)}`)
-		.join("\n");
+	const body =
+		shown.length === 0
+			? "No new messages."
+			: shown
+					.map((msg, i) => `${i + 1}. ${renderInboxRow(msg, explain)}`)
+					.join("\n");
+	return note ? `${note}\n${body}` : body;
 }
 
 /** One discovery row. */
@@ -227,8 +241,8 @@ export function renderWhoAmI(me: WhoAmI): string {
  * the group had not got the encryption it was created for. It stays `[OK]`:
  * every claim that marker makes is true here, the group carries traffic, and
  * only the regime is other than intended. The sentence is the SDK's, and this
- * surface asks for the no-verb spelling because `rine_group_reclaim` refuses on
- * mastra — naming a verb that will not act is worse than naming none.
+ * surface asks for the `rine_group_reclaim` spelling because that tool founds
+ * a never-founded group on mastra.
  *
  * `your agents` closes the gap the `[OK]` lines leave open: they describe how
  * the GROUP is run, not whether this org may act in it. A group can be perfectly
@@ -249,7 +263,7 @@ export function renderGroup(g: GroupRead, handles?: AgentHandleMap): string {
 		);
 	} else if (groupMlsNeverFounded(g)) {
 		lines.push(
-			`[OK] sender-key group — readable/postable from here. ${unfoundedGroupNote()}`,
+			`[OK] sender-key group — readable/postable from here. ${unfoundedGroupNote("tool-group-reclaim")}`,
 		);
 	} else {
 		lines.push("[OK] sender-key group — readable/postable from here.");

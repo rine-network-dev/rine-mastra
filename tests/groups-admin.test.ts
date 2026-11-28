@@ -360,6 +360,31 @@ describe("rine_group_sync", () => {
 		expect(out).toContain("O(N)");
 		expect(out).toContain("every member of the group downloads");
 	});
+
+	it("asks the SDK to name rine_group_reclaim as the verb that founds a group", async () => {
+		// The SDK's default names its own `resumeMlsAdmission`, which is not a
+		// tool this agent has; `rine_group_reclaim` is the tool that founds.
+		let options: unknown;
+		const client = {
+			withAgent() {
+				return this;
+			},
+			groups: {
+				resolveRef: async () => resolvedGroup({ mls_enabled: true }),
+				sync: async (_group: unknown, opts: unknown) => {
+					options = opts;
+					return { regime: "sender-key", ingested: 0, retired: false };
+				},
+			},
+			// biome-ignore lint/suspicious/noExplicitAny: structural fake.
+		} as any;
+		await runTool(
+			createRineGroupSyncTool({ ...opts(), client }),
+			{ group: GROUP_ID },
+			h,
+		);
+		expect(options).toEqual({ repair: "tool-group-reclaim" });
+	});
 });
 
 describe("an outstanding row reports where the vote stands", () => {

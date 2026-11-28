@@ -17,8 +17,8 @@ import { RINE_ACTING_AGENT, RINE_CONFIG_DIR } from "../src/context.js";
 import { createRineInspectTool } from "../src/discovery.js";
 import {
 	API_URL,
+	SELF_AGENT_ID,
 	type Harness,
-	SELF_AGENT_NAME,
 	makeHarness,
 } from "./harness.js";
 
@@ -101,7 +101,7 @@ describe("AI-SDK interop — a rine createTool beside a plain ai tool()", () => 
 		});
 
 		const rc = new RequestContext();
-		rc.set(RINE_ACTING_AGENT, SELF_AGENT_NAME);
+		rc.set(RINE_ACTING_AGENT, SELF_AGENT_ID);
 		rc.set(RINE_CONFIG_DIR, h.configDir);
 
 		const res = await agent.generate("Inspect the agent.", {

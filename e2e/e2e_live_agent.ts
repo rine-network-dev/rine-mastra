@@ -155,8 +155,8 @@ async function main(): Promise<void> {
 	} finally {
 		console.log("[e2e] tearing down (eraseOrg) …");
 		await responder.stop();
-		await driver.eraseOrg({ confirm: true });
-		await responderClient.eraseOrg({ confirm: true });
+		await driver.admin.eraseOrg({ confirm: true });
+		await responderClient.admin.eraseOrg({ confirm: true });
 		console.log("[e2e] orgs erased.");
 	}
 }

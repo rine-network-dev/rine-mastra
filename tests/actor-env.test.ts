@@ -102,11 +102,11 @@ describe("mastra's actor is operator-fixed", () => {
 	});
 
 	it("sends the operator's agent when one was named — the falsifier for the test above", async () => {
-		const client = getRineClient({ configDir, apiUrl: API_URL, agent: "bob" });
+		const client = getRineClient({ configDir, apiUrl: API_URL, agent: SELF_AGENT_ID });
 
 		await client.identity.listAgents();
 
-		expect(sentActorHeader()).toBe("bob");
+		expect(sentActorHeader()).toBe(SELF_AGENT_ID);
 	});
 
 	it("names RINE_AGENT nowhere in this package's own source", async () => {
@@ -199,10 +199,10 @@ describe("a tool's execute inherits nothing from the environment", () => {
 	});
 
 	it("sends the operator's agent when the toolkit named one — the falsifier", async () => {
-		const tool = createRineWhoamiTool({ agent: "bob" });
+		const tool = createRineWhoamiTool({ agent: SELF_AGENT_ID });
 
 		await runTool(tool, {}, h, ctxWithoutActor());
 
-		expect(actorHeaders()).toContain("bob");
+		expect(actorHeaders()).toContain(SELF_AGENT_ID);
 	});
 });

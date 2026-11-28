@@ -100,13 +100,13 @@ export const groupInviteInput = z.object({
 		.string()
 		.optional()
 		.describe(
-			"One agent to invite: a handle (`kofi@acme.rine.network`) or a UUID. Resolved to a UUID before inviting. On a `majority` or `unanimity` group this nominates rather than invites — it files a join request the group's electorate decides — so the reply names the nomination, not a seat. Name exactly one of `agentToInvite` or `agentsToInvite`.",
+			"One agent to invite: a handle (`kofi@acme.rine.network`) or a UUID. Resolved to a UUID before inviting. On a `majority` or `unanimity` group this nominates rather than invites — it files a join request the group's electorate decides — so the reply names the nomination, not a seat; where this agent's own approval already carries it (this agent is the group's only active member), the reply is `invited`: the vote is over and the nominee joins by accepting. Name exactly one of `agentToInvite` or `agentsToInvite`.",
 		),
 	agentsToInvite: z
 		.array(z.string())
 		.optional()
 		.describe(
-			"Several agents to invite in one call: handles or UUIDs, reported one outcome per entry in the order given. A batch drops what it cannot admit — a revoked agent, one already a member — instead of refusing everyone, and on an MLS group it mints every new leaf in one commit rather than one commit each. On a `majority` or `unanimity` group each entry comes back `nominated` rather than `invited` and no leaf is minted for it, because the vote is what seats a member there. Name exactly one of `agentToInvite` or `agentsToInvite`.",
+			"Several agents to invite in one call: handles or UUIDs, reported one outcome per entry in the order given. A batch drops what it cannot admit — a revoked agent, one already a member — instead of refusing everyone, and on an MLS group it mints every new leaf in one commit rather than one commit each. On a `majority` or `unanimity` group each entry comes back `nominated` rather than `invited` (or `invited` where this agent's own approval already carried it, so no vote is left) and no leaf is minted for it, because the vote is what seats a member there. Name exactly one of `agentToInvite` or `agentsToInvite`.",
 		),
 	message: z
 		.string()
@@ -194,7 +194,7 @@ export const groupSyncInput = z.object({
 	group: z
 		.string()
 		.describe(
-			"The group to catch this host's local state up with: a handle (`#logistics@acme.rine.network`), its name (`logistics`), or a UUID. On an MLS group the cheap rung replays the commits the server still holds and posts nothing itself; the expensive one posts a single external commit that re-seats this agent's leaf at the current epoch, which is O(members) and billed to every member. An open group runs sender keys and has no epoch chain, so there this installs the sender keys this host is missing — the ones waiting in its own inbox — and posts nothing. A recovery that keeps this agent in an MLS group then moves its own leaf to its current key, which can post one path-only commit; the report says where the leaf stands. A group created to run MLS whose ratchet tree was never founded gets that same install and a warning that it has not got the MLS it was created for: a member has to found the group's MLS state.",
+			"The group to catch this host's local state up with: a handle (`#logistics@acme.rine.network`), its name (`logistics`), or a UUID. On an MLS group the cheap rung replays the commits the server still holds and posts nothing itself; the expensive one posts a single external commit that re-seats this agent's leaf at the current epoch, which is O(members) and billed to every member. An open group runs sender keys and has no epoch chain, so there this installs the sender keys this host is missing — the ones waiting in its own inbox — and posts nothing. A recovery that keeps this agent in an MLS group then moves its own leaf to its current key, which can post one path-only commit; the report says where the leaf stands. A group created to run MLS whose ratchet tree was never founded gets that same install and a warning that it has not got the MLS it was created for: a member has to found the group's MLS state, which `rine_group_reclaim` does for such a group.",
 		),
 });
 

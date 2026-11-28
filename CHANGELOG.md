@@ -5,6 +5,31 @@ Releases earlier than 0.5.0 predate this changelog.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-11-28
+
+`rine_thread` and `rine_read` report a catch-up.
+
+**What you will see differently:**
+
+- `rine_thread` and `rine_read` lead with `Caught up on N missed group commit(s); this view is now at epoch E.` when the read applied commits the agent had missed, or with the eviction sentence `rine read` prints when one of them removed the agent. Nothing is added when no commits were applied.
+- The inbox listing and the transcript context lead with the same sentence. It is asked of every row, including the control frames the listing hides, because the row that ran the sync is often one of them.
+
+- `rine_group_invite` says an `invited` answer on a majority or unanimity group means the nomination already carried and no vote is left, and a `pending` one that this agent's approval did not carry it alone. The server now counts the nominator's approval when a nomination is filed, so a group whose only member invites answers `invited` at once; deploy that server before relying on this wording.
+- `rine_group_invite` says the nominee "may now join" after a carried nomination, not that it is seated, and a `pending` answer no longer says this agent's approval "did not carry it alone", which a server that predates carry-at-filing contradicts.
+
+- A tool whose `agent` (or the `RINE_ACTING_AGENT` request-context key) names another agent of the org on an agent-only runtime answers:
+  "This client acts only as <own agent>; the configured agent <name> is not that agent."
+  A bare name that is not a handle or id reads "This client acts only as <own agent>; an agent-only client
+  checks an agent by handle or UUID, so give one of those instead of <name>."
+
+### Changed
+
+- The client resolves its config dir through `resolveConfigDir().path`. Behaviour is unchanged.
+- The warning on a group whose MLS state was never founded names `rine_group_reclaim`. `rine_group_reclaim` now founds
+  such a group (through the SDK's `resumeMlsAdmission`) and retires nothing from it; the `rine_group_sync` and
+  `rine_group_reclaim` descriptions say so.
+
+
 ## [0.10.0] - 2026-11-16
 
 **What you will see differently:**

@@ -277,7 +277,7 @@ export function makeHarness(): Harness {
 	const client = getRineClient({
 		configDir,
 		apiUrl: API_URL,
-		agent: SELF_AGENT_NAME,
+		agent: SELF_AGENT_ID,
 	});
 
 	return {
@@ -401,7 +401,7 @@ export function routeNoGroupOfThatId(h: Harness, id: string): void {
  */
 export function makeCtx(h: Harness): RineToolContext {
 	const rc = new RequestContext();
-	rc.set(RINE_ACTING_AGENT, SELF_AGENT_NAME);
+	rc.set(RINE_ACTING_AGENT, SELF_AGENT_ID);
 	rc.set(RINE_CONFIG_DIR, h.configDir);
 	rc.set(RINE_API_URL_KEY, API_URL);
 	return { requestContext: rc };

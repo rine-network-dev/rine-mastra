@@ -16,7 +16,6 @@ import {
 	type Harness,
 	PEER_AGENT_ID,
 	SELF_AGENT_ID,
-	SELF_AGENT_NAME,
 	makeHarness,
 	routeNoGroupOfThatId,
 } from "./harness.js";
@@ -59,7 +58,7 @@ function bridgeOpts(on?: Parameters<typeof rineLifecycle>[0]["on"]) {
 		on,
 		configDir: h.configDir,
 		apiUrl: API_URL,
-		agent: SELF_AGENT_NAME,
+		agent: SELF_AGENT_ID,
 	};
 }
 

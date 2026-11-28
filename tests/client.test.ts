@@ -66,7 +66,7 @@ describe("getRineClient — config resolution", () => {
 		// And the resolved dir is the actual env path (never "") — the direct
 		// proof that omitting configDir routes through resolveConfigDir(), not the
 		// SDK's "" default.
-		expect(resolveConfigDir()).toBe("/tmp/from-env-config");
+		expect(resolveConfigDir().path).toBe("/tmp/from-env-config");
 	});
 
 	it("memoizes one client per (configDir, apiUrl); agent variants derive cheaply", () => {

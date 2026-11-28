@@ -1,3 +1,4 @@
+import { CARRIED_NOMINATION_SENTENCE } from "@rine-network/core";
 import { describe, expect, it } from "vitest";
 import {
 	renderAdmission,
@@ -163,8 +164,18 @@ describe("renderSingularInvite — one agent, one status word", () => {
 		const out = renderSingularInvite(ANA, "#ops@acme", "invited");
 
 		expect(out).toBe(
-			`Invited ${ANA} to #ops@acme. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it.`,
+			`Invited ${ANA} to #ops@acme. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it. ${CARRIED_NOMINATION_SENTENCE}`,
 		);
+	});
+
+	it("tells a model a carried nomination has no vote left, never that one is owed", () => {
+		// A sole member's nomination carries on its own approval; the server
+		// answers `invited` for it, and this is the line a model reads.
+		const out = renderSingularInvite(ANA, "#ops@acme", "invited");
+
+		expect(out).toContain("the nomination already carried");
+		expect(out).toContain("no vote is left");
+		expect(out).not.toContain("until the vote carries");
 	});
 
 	it("never calls a nomination an invitation, and says who decides it", () => {

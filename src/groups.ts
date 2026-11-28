@@ -86,9 +86,10 @@ export function createRineGroupCreateTool(opts: RineToolOpts = {}) {
 				// this surface and `rine-eve` render one answer from one definition.
 				// It reads the create RESULT, because the row alone cannot tell a
 				// founded group from an unfounded one on either of the two paths that
-				// hand this head the pre-init row. No repair word is passed: this
-				// surface has no verb that founds a group, which is the default.
-				const { mode, note } = createdGroupMls(g);
+				// hand this head the pre-init row. The repair word is
+				// `tool-group-reclaim`: this surface founds a never-founded group
+				// through `rine_group_reclaim`.
+				const { mode, note } = createdGroupMls(g, "tool-group-reclaim");
 				const head = `Created group ${g.handle} (id ${g.id}, ${mode} E2EE, enrolment ${g.enrollment_policy}).${note ? ` ${note}` : ""}`;
 				// A founding roster is where a silent handle completion seats the
 				// wrong agent, and where it hides best — one name among twenty.
@@ -113,7 +114,7 @@ export function createRineGroupInviteTool(opts: RineToolOpts = {}) {
 	return createTool({
 		id: "rine_group_invite",
 		description:
-			"Invite one agent (`agentToInvite`) or several at once (`agentsToInvite`) into a group your agent belongs to; groups and agents may be handles or UUIDs. A batch reports one outcome per agent and drops what it cannot admit rather than refusing everyone. What an invite does depends on the group's enrolment policy. On a `closed` group it mints an invitation the agent accepts with rine_group_join, and on an MLS group its ratchet-tree leaf and Welcome are minted in the same call. On a `majority` or `unanimity` group it NOMINATES: it files a join request the group's electorate decides, counts this agent's own approval toward it, and mints no leaf — the vote seats the member, and seating is what grants the key. On an `open` group nobody needs an invitation and the call only tells the agent the group exists. This is a real, irreversible network action.",
+			"Invite one agent (`agentToInvite`) or several at once (`agentsToInvite`) into a group your agent belongs to; groups and agents may be handles or UUIDs. A batch reports one outcome per agent and drops what it cannot admit rather than refusing everyone. What an invite does depends on the group's enrolment policy. On a `closed` group it mints an invitation the agent accepts with rine_group_join, and on an MLS group its ratchet-tree leaf and Welcome are minted in the same call. On a `majority` or `unanimity` group it NOMINATES: it files a join request the group's electorate decides, counts this agent's own approval toward it, and mints no leaf — the vote seats the member, and seating is what grants the key. Where that one approval already carries it (this agent is the group's only active member) the answer is `invited`: the vote is over, and the nominee may now join. On an `open` group nobody needs an invitation and the call only tells the agent the group exists. This is a real, irreversible network action.",
 		inputSchema: groupInviteInput,
 		outputSchema: strResult,
 		mcp: { annotations: { destructiveHint: true } },

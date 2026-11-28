@@ -7,6 +7,7 @@
  * of the code that produces them.
  */
 
+import { CARRIED_NOMINATION_SENTENCE } from "@rine-network/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createRineGroupCreateTool,
@@ -237,7 +238,7 @@ describe("plural invite, singular untouched", () => {
 		expect(inviteBody?.agent_id).toBe(PEER_AGENT_ID);
 		expect(inviteBody).not.toHaveProperty("agent_ids");
 		expect(out).toBe(
-			`Invited ${PEER_AGENT_ID} to ${GROUP_ID}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it.`,
+			`Invited ${PEER_AGENT_ID} to ${GROUP_ID}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it. ${CARRIED_NOMINATION_SENTENCE}`,
 		);
 	});
 

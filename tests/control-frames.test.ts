@@ -123,6 +123,8 @@ describe("the transcript on control frames", () => {
 			type,
 			createdAt: "2026-06-20T00:00:00Z",
 			a2aCleartext: false,
+			fromAgentId: null,
+			senderClass: "other" as const,
 		});
 		const out = renderThread([
 			turn(DISTRIBUTION, INJECTION),

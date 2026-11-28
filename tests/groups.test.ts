@@ -11,6 +11,7 @@
  * a created group is returned regardless).
  */
 
+import { CARRIED_NOMINATION_SENTENCE } from "@rine-network/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createRineGroupCreateTool,
@@ -223,8 +224,8 @@ describe("rine_group_create (enableMls)", () => {
 		expect(out).toContain(`Created group ${GROUP_HANDLE}`);
 		expect(out).toContain("sender-key E2EE");
 		expect(out).toContain("ratchet tree was never founded");
-		// No verb is named, because this surface has none that would act.
-		expect(out).toContain("No verb on this surface founds it");
+		// The tool that founds a never-founded group on this surface is named.
+		expect(out).toContain("Run rine_group_reclaim on it to found its MLS state");
 		expect(out).not.toMatch(/broken|frozen|failed|cannot carry|holds no keys/i);
 		// The note carries the fact, so the mode field does not repeat it.
 		expect(out).not.toContain("(MLS never founded)");
@@ -456,7 +457,7 @@ describe("rine_group_invite (handle→UUID pre-resolution)", () => {
 		// The sentence names what the row is, not the wire word. This
 		// group is `closed`, so it really is an invitation.
 		expect(out).toBe(
-			`Invited ${PEER_HANDLE} to ${GROUP_HANDLE}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it.`,
+			`Invited ${PEER_HANDLE} to ${GROUP_HANDLE}. A closed group mints an invitation that holds a ratchet-tree seat until it is accepted or expires; an open group mints none, because nobody needs one to join it. ${CARRIED_NOMINATION_SENTENCE}`,
 		);
 		// The handle was WebFinger-resolved to the branded UUID before the wire call.
 		expect(inviteBody).toMatchObject({ agent_id: PEER_AGENT_ID });

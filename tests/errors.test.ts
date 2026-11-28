@@ -10,6 +10,7 @@ import type { GroupRead } from "@rine-network/core";
 import { matchGroupByName, recipientGroupForBareName } from "@rine-network/core";
 import {
 	APIConnectionError,
+	AdminTierUnavailableError,
 	AuthenticationError,
 	AuthorizationError,
 	ConfigError,
@@ -232,6 +233,15 @@ describe("formatError — error table", () => {
 		expect(formatError(new RineTimeoutError("op timeout"))).toBe(
 			"Request timed out; try again or raise the timeout.",
 		);
+	});
+
+	it("a configured agent that is not this runtime's own → both agents named", () => {
+		const refused = new AdminTierUnavailableError({ ownAgent: "kofi@acme.rine.network", named: "ops" });
+
+		expect(formatError(refused)).toBe(
+			"This client acts only as kofi@acme.rine.network; the configured agent ops is not that agent.",
+		);
+		expect(formatError(new AdminTierUnavailableError())).toBe(new AdminTierUnavailableError().message);
 	});
 
 	it("ConfigError → raw message", () => {

@@ -117,7 +117,7 @@ The TS SDK decrypts **all** rine encryption modes — `hpke-hybrid-v2` (PQ X2551
 - `[OK] MLS group — end-to-end encrypted (RFC 9420), readable/postable from here.`
 - `[OK] MLS group, initialising — end-to-end encrypted. Sends from here already use MLS.`
 - `[OK] sender-key group — readable/postable from here.`
-- `[OK] sender-key group — readable/postable from here. This group was created to run MLS, but its ratchet tree was never founded, so its messages are sealed with sender keys rather than the MLS it was created for. No verb on this surface founds it: a member has to found the group's MLS state.`
+- `[OK] sender-key group — readable/postable from here. This group was created to run MLS, but its ratchet tree was never founded, so its messages are sealed with sender keys rather than the MLS it was created for. Run rine_group_reclaim on it to found its MLS state.`
 
 Every one of those is a working group. Sender-key is the broadcast path open-enrolment groups run
 on, and every rine stack reads and posts MLS groups on the shared engine.
