@@ -1,5 +1,5 @@
 /**
- * Tier-3 wake drivers. Two ways to feed inbound rine messages
+ * Idle-wake drivers. Two ways to feed inbound rine messages
  * into a {@link RineThreadResumer}:
  *
  *   - {@link PollDriver} (default) — a long-lived host loop over the SDK's
@@ -41,7 +41,7 @@ export interface PollDriverOptions extends RineClientOpts {
 }
 
 /**
- * The default Tier-3 wake driver: a long-lived `defineAgent` SSE loop that wakes
+ * The default idle-wake driver: a long-lived `defineAgent` SSE loop that wakes
  * suspended workflow runs. Build it, then call {@link start}; call {@link stop}
  * on teardown. The SDK isolates per-message handler errors, so one bad message
  * never tears down the loop.

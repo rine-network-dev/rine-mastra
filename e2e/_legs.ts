@@ -31,12 +31,13 @@ export function check(cond: boolean, label: string): void {
 /**
  * Read the server-side thread of every conversation whose first-hand copy at the
  * responder carries `needle`, and require exactly one received turn on the driver
- * side that answers it. The model's own report is not evidence of the reply count.
+ * side that answers it (and, when `quote` is given, contains it). The model's own report is not evidence of the reply count.
  */
 export async function checkOneReply(
 	driver: AsyncRineClient,
 	responder: AsyncRineClient,
 	needle: string,
+	quote?: string,
 ): Promise<void> {
 	const asked = (await responder.inbox({ limit: 50 })).items.filter((m) =>
 		JSON.stringify(m.plaintext ?? "").includes(needle),
@@ -49,6 +50,12 @@ export async function checkOneReply(
 		asked.length === 1 && replies.length === 1,
 		`exactly one prompt and one reply in the server thread (prompts=${asked.length}, replies=${replies.length})`,
 	);
+	if (quote !== undefined) {
+		check(
+			replies[0]?.text.includes(quote) === true,
+			`the reply quotes "${quote}" (got ${JSON.stringify(replies[0]?.text.slice(0, 120))})`,
+		);
+	}
 }
 
 /** Brand a runtime recipient string for the SDK send surface (validated by the SDK). */

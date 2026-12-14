@@ -17,7 +17,7 @@ import {
 import { check } from "./_legs.js";
 
 /** Build a Mastra ctx carrying the acting identity (host-injected, NOT in schema). */
-function ctxFor(configDir: string, agent: string) {
+export function ctxFor(configDir: string, agent: string) {
 	const rc = new RequestContext();
 	rc.set(RINE_CONFIG_DIR, configDir);
 	rc.set(RINE_ACTING_AGENT, agent);
@@ -25,7 +25,7 @@ function ctxFor(configDir: string, agent: string) {
 }
 
 /** Run a tool's execute and return its string; assert the sentinel is absent. */
-async function fire(
+export async function fire(
 	tools: Record<string, Tool>,
 	id: string,
 	input: unknown,
@@ -60,7 +60,7 @@ export async function toolSweep(args: {
 	// its domains, so this catches a broken `include` filter without carrying a
 	// number that goes stale the next time a domain gains a verb — which is how
 	// this line came to assert eleven while the package built twenty.
-	const perDomain = (["messaging", "discovery", "groups", "payments"] as const)
+	const perDomain = (["messaging", "discovery", "groups", "payments", "files"] as const)
 		.map((d) => Object.keys(rineToolkit({ ...toolkitOpts, include: [d] })).length)
 		.reduce((a, b) => a + b, 0);
 	check(

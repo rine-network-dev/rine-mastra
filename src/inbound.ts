@@ -1,6 +1,6 @@
 /**
- * Tier-3 inbound resumer (`RineThreadResumer`) — the TS analog of the Python
- * `RineThreadResumer`, much simpler because the SDK does SSE delivery.
+ * Idle-wake inbound resumer (`RineThreadResumer`) — the TS analog of the Python
+ * `RineThreadResumer`, simpler because the SDK does SSE delivery.
  *
  * An inbound rine message wakes a SUSPENDED Mastra workflow run:
  *   1. resolve the message's `(handle, conversation_id)` → stored `runId` via the

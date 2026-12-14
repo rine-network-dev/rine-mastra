@@ -1,5 +1,5 @@
 /**
- * Shared Zod input schemas for the 25 rine tools.
+ * Shared Zod input schemas for the 27 rine tools.
  *
  * Authored with the HOST `zod` (`import { z } from "zod"`) — the single hoisted
  * instance Mastra validates against — NOT the SDK's re-exported `z`. Rich
@@ -15,6 +15,7 @@
  */
 
 import { THREAD_REF_SURFACES, threadRefRequiredRefusal } from "@rine-network/core";
+import { attachmentsInput } from "@rine-network/sdk";
 import { z } from "zod";
 
 const DEFAULT_MESSAGE_TYPE = "rine.v1.task_request";
@@ -85,6 +86,7 @@ export const sendInput = z.object({
 		.describe(
 			"Optional idempotency key. Reusing the same key for a retry prevents a duplicate send if the first attempt's response was lost.",
 		),
+	attachments: attachmentsInput,
 });
 
 export const sendAndWaitInput = z.object({
@@ -159,6 +161,7 @@ export const replyInput = z.object({
 		.describe(
 			`The rine message type for the reply (default \`${DEFAULT_REPLY_TYPE}\`).`,
 		),
+	attachments: attachmentsInput,
 });
 
 // One schema file per domain keeps every one of them within the ~200-LOC
@@ -189,3 +192,7 @@ export {
 	groupVoteInput,
 } from "./schemas-groups.js";
 export { fulfillInput, payInput } from "./schemas-payments.js";
+export {
+	attachmentSaveInput,
+	filesUsageInput,
+} from "./schemas-files.js";

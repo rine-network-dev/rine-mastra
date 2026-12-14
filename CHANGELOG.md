@@ -5,6 +5,18 @@ Releases earlier than 0.5.0 predate this changelog.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-09
+
+Mastra agents send, read and save files. It needs `@rine-network/sdk` 0.20 or later.
+
+**What you will see differently:**
+
+- `rine_send` and `rine_reply` take `attachments`: up to 20 files, each `{name, base64, mediaType?}` with at most 4 MiB once decoded. The size is checked before anything is decoded, and bad base64 is refused. Text up to 32 KiB goes inline; the rest is uploaded as an encrypted blob.
+- `rine_read`, `rine_inbox` and a workflow's resume data list a message's files as an untrusted block (name, type and any inline text quoted, size, state, expiry) and never show the signed list, which holds the blob keys. `ResumeData.attachments` carries the shown files, and `attachmentBytes(client, messageId, index)` downloads one, checked against the hash its sender signed.
+- `rine_attachment_save` is new: it downloads a message's files, saved private under a safe name and never over a file already there. With no `dir` they go to the agent's own attachments folder, and a message never chooses the folder.
+- `rine_files_usage` is new: the org's file storage against its limit, and the attachments this agent has sent. The org meter is the whole org's and unchanged; the breakdowns (what expires soon, what to free) cover the acting agent's own uploads only, and the org-wide breakdown is in the dashboard.
+- The toolset has 27 tools. The group `rine_space_*` tools are not part of this package.
+
 ## [0.11.0] - 2026-11-28
 
 `rine_thread` and `rine_read` report a catch-up.

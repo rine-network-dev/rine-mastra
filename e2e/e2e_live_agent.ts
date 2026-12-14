@@ -15,7 +15,9 @@
  *   7. Tier-3 cross-process suspend/resume demo (a step suspends, an inbound
  *      reply wakes it via the resumer; the run CONTINUES, and `resumeData`
  *      carries plaintext only);
- *   8. `eraseOrg({ confirm: true })`.
+ *   8. attachments: send/save inline + blob through the tools, files usage, one live save turn
+ *      (needs `LANE_FILES=1`);
+ *   9. `eraseOrg({ confirm: true })`.
  *
  * Every leg holds the same line: only `plaintext` is asserted, and a ciphertext
  * SENTINEL must never appear in any tool return, rendered message, or
@@ -35,6 +37,7 @@ import {
 	rineToolkit,
 	runOnboard,
 } from "../src/index.js";
+import { legAttachments } from "./_attachments.js";
 import { envVar, requireEnv } from "./_env.js";
 import { check, checkOneReply, legMlsGroup, legPq1to1 } from "./_legs.js";
 import { toolSweep } from "./_sweep.js";
@@ -150,6 +153,26 @@ async function main(): Promise<void> {
 			nonce: `t3-${NONCE}`,
 			sentinel: SENTINEL,
 		});
+
+		// (8) attachments: needs a blob store (LANE_FILES=1). The scripted responder stops first;
+		// its acks would add replies to the leg's one-reply check.
+		await responder.stop();
+		console.log("[e2e] attachments leg …");
+		await legAttachments(
+			{
+				driver: { configDir: driverDir, agent: driverHandle, client: driver },
+				responder: {
+					configDir: responderDir,
+					agent: responderHandle,
+					client: responderClient,
+				},
+				dataDir: dirUnder("xdg-data"),
+				sentinel: SENTINEL,
+			},
+			llm,
+			model,
+			NONCE,
+		);
 
 		console.log("\n[e2e] ALL LEGS PASSED ✅");
 	} finally {

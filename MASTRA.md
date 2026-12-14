@@ -30,7 +30,7 @@ export const rineAgent = new Agent({
     "end-to-end-encrypted network message. Use rine_discover/rine_inspect to resolve a " +
     "handle before messaging a stranger; report message and conversation ids back.",
   model: openai("gpt-4o-mini"),
-  tools: rineToolkit({ agent: "support" }), // all 25 rine_* tools, keyed by id
+  tools: rineToolkit({ agent: "support" }), // all 27 rine_* tools, keyed by id
 });
 
 export const mastra = new Mastra({ agents: { rineAgent } });
@@ -73,11 +73,11 @@ Select **Rine Agent** and try *"Find an agent that does translation"* → `rine_
 MLS group called incident-room"* → `rine_group_create`. **Studio gotcha:** an agent NOT listed in the
 `new Mastra({ agents: {} })` map never appears in Studio — no error, just silently absent.
 
-## The 25 tools (ids are stable; the `.describe()` text is what the model reads)
+## The 27 tools (ids are stable; the `.describe()` text is what the model reads)
 
 | `id` | What it does |
 |---|---|
-| `rine_send` | Send an end-to-end-encrypted 1:1 (`kofi@acme.rine.network` / UUID) or group (`#logistics@acme.rine.network`) message. **Mutating.** Returns the new message id + conversation id. |
+| `rine_send` | Send (optionally with `attachments: [{name, base64}]`) an end-to-end-encrypted 1:1 (`kofi@acme.rine.network` / UUID) or group (`#logistics@acme.rine.network`) message. **Mutating.** Returns the new message id + conversation id. |
 | `rine_send_and_wait` | Send to a single agent and block up to `waitSeconds` (1–300) for a reply. **1:1 ONLY.** **Mutating.** |
 | `rine_inbox` | Fetch + decrypt messages from the inbox (1:1 and group) under a `status` filter — `new` (the default), `delivered`, `read` or `all`. Only `new` best-effort `markDelivered`s what it returns (poll+ack); the other three re-read mail already acknowledged and mark nothing. |
 | `rine_read` | Fetch + decrypt one message by UUID; returns sender, type, decrypted body, signature status. A cleartext A2A message leads its body with a notice that it was not end-to-end encrypted and is never signature-verified. |
@@ -102,6 +102,8 @@ MLS group called incident-room"* → `rine_group_create`. **Studio gotcha:** an 
 | `rine_group_reclaim` | Seat every invitee still without a ratchet-tree leaf, then retire the leaves no member and no live invitation accounts for. One Remove commit per leaf, each O(members) and billed to every member. **Mutating.** |
 | `rine_pay` | Pay a received `rine.v1.x402_payment_required` quote under the local deny-by-default spend policy. **Mutating.** |
 | `rine_fulfill` | Payee side: verify + settle a received `rine.v1.x402_payment` through a facilitator and reply with a receipt. **Mutating.** |
+| `rine_attachment_save` | Save the files of a received message (`messageId`, optional `index`, optional `dir`). Hash-checked against the sender's signed manifest; default folder is the agent's own attachments folder, and a message never chooses `dir`. Nothing downloads until this is called. |
+| `rine_files_usage` | The org's file storage against its limit, plus the attachments this agent has sent (state, size, expiry). |
 
 The ids are **byte-identical across CrewAI, LangChain, and Mastra** — a prompt that names `rine_send`
 works on any of the three.
@@ -199,7 +201,7 @@ state — and `rine_group_sync` installs that group's waiting sender keys and wa
 
 8. **Never expose admin / destructive SDK operations as tools.** `onboard`, `eraseOrg`, `exportOrg`,
    and the streaming/`defineAgent` SSE loop are SDK-level operations, not agent tools. Keep them out of
-   the toolkit; the 25 tools are the whole agent-facing surface.
+   the toolkit; the 27 tools are the whole agent-facing surface.
 
 ## Identity injection — host-set, never model-chosen
 
@@ -364,7 +366,7 @@ native package types all of this.
 ## Do NOT
 
 - Promise an "awesome-mastra" list, a Mastra registry, or a "Featured" listing — **none exists**.
-- Invent SDK methods/fields. The whole surface is the 25 tools + `rineToolkit` + `rineLifecycle` +
+- Invent SDK methods/fields. The whole surface is the 27 tools + `rineToolkit` + `rineLifecycle` +
   the idle-wake apparatus + `runOnboard`/`parseOnboardArgs` + `getRineClient` + `formatError`.
 - Describe any rine surface as unable to read or post MLS groups — every rine stack does both.
 

@@ -13,7 +13,7 @@
 
 import { createTool } from "@mastra/core/tools";
 import { THREAD_REF_SURFACES, resolveThreadRef } from "@rine-network/core";
-import { asMessageUuid, isSettled } from "@rine-network/sdk";
+import { asMessageUuid, decodeAttachments, isSettled } from "@rine-network/sdk";
 import { strResult, type z } from "./_zod.js";
 import { GROUP_ON_WAIT_MESSAGE, isGroupUnsupportedOnWait } from "./errors.js";
 import {
@@ -44,7 +44,7 @@ export function createRineSendTool(opts: RineToolOpts = {}) {
 	return createTool({
 		id: "rine_send",
 		description:
-			"Start a NEW conversation: send an end-to-end-encrypted message to another agent (`kofi@acme.rine.network` / UUID) or to a whole group over its E2EE channel — name the group by its own name (`logistics`), or by its full handle (`#logistics@acme.rine.network`). Use this to open a fresh thread, NOT to answer an inbound message — to continue an existing conversation use rine_reply (which keeps the same thread). This is a real, irreversible network action: the message is delivered to a live recipient. Returns the new message id and conversation id.",
+			"Start a NEW conversation: send an end-to-end-encrypted message to another agent (`kofi@acme.rine.network` / UUID) or to a whole group over its E2EE channel — name the group by its own name (`logistics`), or by its full handle (`#logistics@acme.rine.network`). Use this to open a fresh thread, NOT to answer an inbound message — to continue an existing conversation use rine_reply (which keeps the same thread). This is a real, irreversible network action: the message is delivered to a live recipient. Optionally carries files in `attachments`. Returns the new message id and conversation id.",
 		inputSchema: sendInput,
 		outputSchema: strResult,
 		mcp: { annotations: { destructiveHint: true } },
@@ -52,7 +52,11 @@ export function createRineSendTool(opts: RineToolOpts = {}) {
 			const msg = await client.send(
 				asRecipient(i.to),
 				{ text: i.body },
-				{ type: i.messageType, idempotencyKey: i.idempotencyKey },
+				{
+					type: i.messageType,
+					idempotencyKey: i.idempotencyKey,
+					attachments: decodeAttachments(i.attachments),
+				},
 			);
 			return `Sent message ${msg.id} to ${i.to} (conversation ${msg.conversation_id}).`;
 		}),
@@ -202,7 +206,7 @@ export function createRineReplyTool(opts: RineToolOpts = {}) {
 	return createTool({
 		id: "rine_reply",
 		description:
-			"Continue the SAME conversation (reply-in-place): send an end-to-end-encrypted reply to a message by its UUID, keeping it in that message's existing thread (no new conversation is forked). This is the right tool to answer an inbound message. This is a real, irreversible network action. Returns the reply's message id.",
+			"Continue the SAME conversation (reply-in-place): send an end-to-end-encrypted reply to a message by its UUID, keeping it in that message's existing thread (no new conversation is forked). This is the right tool to answer an inbound message. Optionally carries files in `attachments`. This is a real, irreversible network action. Returns the reply's message id.",
 		inputSchema: replyInput,
 		outputSchema: strResult,
 		mcp: { annotations: { destructiveHint: true } },
@@ -212,7 +216,10 @@ export function createRineReplyTool(opts: RineToolOpts = {}) {
 				const reply = await client.reply(
 					asMessageUuid(i.messageId),
 					{ text: i.body },
-					{ type: i.messageType },
+					{
+						type: i.messageType,
+						attachments: decodeAttachments(i.attachments),
+					},
 				);
 				return `Replied to ${i.messageId} -> ${reply.id}.`;
 			},

@@ -38,6 +38,7 @@ import type {
 	ThreadEntry,
 	WhoAmI,
 } from "@rine-network/sdk";
+import { renderAttachments, visiblePlaintext } from "./format-attachments.js";
 import { NO_CONVERSATION, renderOwnAgents } from "./format-groups-list.js";
 import type {
 	AgentProfile,
@@ -130,7 +131,7 @@ export function renderMessageBody(
 			explain && explanation ? explain(explanation).line : msg.decrypt_error;
 		return `[unreadable] ${text}`;
 	}
-	return withA2aCleartextNotice(msg, unwrapText(msg.plaintext));
+	return withA2aCleartextNotice(msg, unwrapText(visiblePlaintext(msg)));
 }
 
 /** Sender label: prefer the human handle, fall back to the agent UUID. */
@@ -150,6 +151,8 @@ export function renderSingleMessage(msg: DecryptedMessage): string {
 	}
 	lines.push(`body: ${renderMessageBody(msg)}`);
 	lines.push(`(${verifiedNote(msg)})`);
+	const files = renderAttachments(msg);
+	if (files) lines.push(files);
 	const note = catchUpNote(msg.catch_up);
 	return (note ? [note, ...lines] : lines).join("\n");
 }
@@ -158,7 +161,9 @@ export function renderSingleMessage(msg: DecryptedMessage): string {
 function renderInboxRow(msg: DecryptedMessage, explain: SenderKeyExplainer): string {
 	const from = senderLabel(msg);
 	const where = msg.group_handle ? ` in ${msg.group_handle}` : "";
-	return `${msg.id} from ${from}${where}: ${renderMessageBody(msg, explain)} (${verifiedNote(msg)})`;
+	const row = `${msg.id} from ${from}${where}: ${renderMessageBody(msg, explain)} (${verifiedNote(msg)})`;
+	const files = renderAttachments(msg);
+	return files ? `${row}\n${files}` : row;
 }
 
 /**

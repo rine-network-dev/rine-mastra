@@ -5,8 +5,8 @@
  * (`toolName === id`). Drop the record straight into a Mastra `Agent`'s
  * `tools: {}` map.
  *
- * `include` curates the surface: `"all"` (25), one domain
- * (`"messaging"`/`"discovery"`/`"groups"`/`"payments"`), or an array union of
+ * `include` curates the surface: `"all"` (27), one domain
+ * (`"messaging"`/`"discovery"`/`"groups"`/`"payments"`/`"files"`), or an array union of
  * domains. The `"payments"` domain (`rine_pay`, `rine_fulfill`) moves funds —
  * bounded by the on-disk spend policy (deny-by-default) and by auto-pay, OFF
  * unless the toolkit turns it on.
@@ -27,6 +27,10 @@ import {
 	createRineInspectTool,
 	createRineWhoamiTool,
 } from "./discovery.js";
+import {
+	createRineAttachmentSaveTool,
+	createRineFilesUsageTool,
+} from "./files.js";
 import {
 	createRineGroupLeaveTool,
 	createRineGroupReclaimTool,
@@ -59,7 +63,7 @@ import { createRineFulfillTool, createRinePayTool } from "./payments.js";
 import type { RinePaymentToolOpts } from "./tool.js";
 
 /** The domains a toolkit can be filtered to. */
-export type RineToolDomain = "messaging" | "discovery" | "groups" | "payments";
+export type RineToolDomain = "messaging" | "discovery" | "groups" | "payments" | "files";
 
 /** The tool factories grouped by domain (drives the `include` filter). */
 const DOMAINS: Record<
@@ -96,6 +100,7 @@ const DOMAINS: Record<
 		createRineGroupReclaimTool,
 	],
 	payments: [createRinePayTool, createRineFulfillTool],
+	files: [createRineAttachmentSaveTool, createRineFilesUsageTool],
 };
 
 const ALL_DOMAINS: readonly RineToolDomain[] = [
@@ -103,6 +108,7 @@ const ALL_DOMAINS: readonly RineToolDomain[] = [
 	"discovery",
 	"groups",
 	"payments",
+	"files",
 ];
 
 /**

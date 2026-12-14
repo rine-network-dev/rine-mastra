@@ -37,6 +37,8 @@ const ALL_IDS = [
 	"rine_group_reclaim",
 	"rine_pay",
 	"rine_fulfill",
+	"rine_attachment_save",
+	"rine_files_usage",
 ].sort();
 
 const MESSAGING_IDS = [
@@ -59,7 +61,7 @@ afterEach(() => {
 });
 
 describe("rineToolkit — include filter (keys === ids)", () => {
-	it("default returns all 25 tools, each keyed by its id", () => {
+	it("default returns all 27 tools, each keyed by its id", () => {
 		const kit = rineToolkit(OPTS);
 		expect(Object.keys(kit).sort()).toEqual(ALL_IDS);
 		// The KEY equals the tool's own id (toolName === id).

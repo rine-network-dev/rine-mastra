@@ -1,5 +1,5 @@
 /**
- * The Mastra-workflow surface the Tier-3 resumer drives, and the payload it
+ * The Mastra-workflow surface the idle-wake resumer drives, and the payload it
  * hands a suspended step — the port `inbound.ts` is written against.
  *
  * Types only, deliberately: a real `mastra.getWorkflow(id)` satisfies
@@ -8,6 +8,8 @@
  * `inbound.ts` for the file-size budget; `inbound.ts` re-exports all four, so a
  * consumer imports one module.
  */
+
+import type { ShownAttachment } from "./format-attachments.js";
 
 /**
  * The minimal Mastra-workflow surface the resumer drives (the recipe). We type
@@ -52,4 +54,9 @@ export interface ResumeData {
 	from: string;
 	/** The inbound message id, for the step's threading/audit. */
 	messageId: string;
+	/**
+	 * The files the message carries, as the sender described them: untrusted data, no keys. Open
+	 * one with `attachmentBytes(client, messageId, index)`; nothing is downloaded until then.
+	 */
+	attachments?: ShownAttachment[];
 }

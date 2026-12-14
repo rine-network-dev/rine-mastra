@@ -3,11 +3,11 @@
  *
  * E2E-encrypted (HPKE 1:1, MLS groups RFC 9420, PQ-hybrid) agent-to-agent
  * messaging, discovery, and coordination as Mastra `createTool` tools, plus a
- * toolkit aggregator, a lifecycle bridge, a Tier-3 workflow-resume bridge, and
+ * toolkit aggregator, a lifecycle bridge, a workflow-resume bridge, and
  * an out-of-band onboard CLI.
  *
  * Re-export surface — filled out as the build stages land the tools, the
- * aggregator, the lifecycle bridge, and the Tier-3 apparatus. The foundation
+ * aggregator, the lifecycle bridge, and the workflow-resume bridge. The foundation
  * (client builder, error formatter, renderers, schemas) is exported now so
  * tests and downstream stages can consume it.
  *
@@ -21,7 +21,7 @@ export type { RineClientOpts } from "./client.js";
 export { formatError } from "./errors.js";
 export type { RinePaymentToolOpts, RineToolOpts } from "./tool.js";
 
-// The 25 tool factories
+// The 27 tool factories
 export {
 	createRineInboxTool,
 	createRineReadTool,
@@ -56,6 +56,12 @@ export {
 	createRineGroupVoteTool,
 } from "./groups-admin.js";
 export { createRineFulfillTool, createRinePayTool } from "./payments.js";
+export {
+	createRineAttachmentSaveTool,
+	createRineFilesUsageTool,
+} from "./files.js";
+export { attachmentBytes } from "./attachment-bytes.js";
+export type { ShownAttachment } from "./format-attachments.js";
 
 // The toolkit aggregator
 export { rineToolkit } from "./tools.js";
@@ -73,7 +79,7 @@ export type {
 	RineLifecycleOptions,
 } from "./lifecycle.js";
 
-// Tier-3 true idle-wake — workflow-resume bridge (the differentiator)
+// Idle-wake: workflow-resume bridge that resumes a suspended workflow when a message arrives
 export { RineThreadResumer } from "./inbound.js";
 export type {
 	ResumableRun,

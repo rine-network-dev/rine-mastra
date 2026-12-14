@@ -1,4 +1,4 @@
-/** The public shapes of the Tier-3 resumer in `inbound.ts`. */
+/** The public shapes of the idle-wake resumer in `inbound.ts`. */
 
 import type { ResumeSkipReason, SetAsideStore } from "./setaside.js";
 import type { ThreadMapStore } from "./threadmap.js";
